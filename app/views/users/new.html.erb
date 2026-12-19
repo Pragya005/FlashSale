@@ -1,10 +1,9 @@
 <div class="mx-auto md:w-2/3 w-full">
+  <h1 class="font-bold text-4xl">Sign in</h1>
   <% if @user.errors.any? %>
     <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
-      <h2><%= pluralize(user.errors.count, "error") %> prohibited this user from being saved:</h2>
-
       <ul class="list-disc ml-6">
-        <% user.errors.each do |error| %>
+        <% @user.errors.each do |error| %>
           <li><%= error.full_message %></li>
         <% end %>
       </ul>
@@ -14,8 +13,6 @@
   <% if alert = flash[:alert] %>
     <p class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-lg inline-block" id="alert"><%= alert %></p>
   <% end %>
-
-  <h1 class="font-bold text-4xl">Sign in</h1>
 
   <%= form_with model: @user, class: "contents" do |form| %>
     <div class="my-5">
@@ -49,6 +46,6 @@
     </div>
   <% end %>
   <div class="my-5 flex">
-    
+
   </div>
 </div>
