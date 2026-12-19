@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_050723) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_131013) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -27,15 +27,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_050723) do
     t.string "name", null: false
     t.string "email_address", null: false
     t.string "password_digest", null: false
-    t.integer "role", default: 0, null: false
-    t.boolean "verified", default: false, null: false
+    t.string "role", default: "customer", null: false
     t.string "auth_token", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "verification_token"
+    t.datetime "verification_sent_at", precision: nil
+    t.datetime "verified_at", precision: nil
     t.index ["auth_token"], name: "index_users_on_auth_token", unique: true
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["role"], name: "index_users_on_role"
-    t.index ["verified"], name: "index_users_on_verified"
+    t.index ["verification_token"], name: "index_users_on_verification_token", unique: true
   end
 
   add_foreign_key "sessions", "users"

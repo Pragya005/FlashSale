@@ -4,7 +4,7 @@ class CreateUsers < ActiveRecord::Migration[8.1]
       t.string :name, null: false
       t.string :email_address, null: false
       t.string :password_digest, null: false
-      t.integer :role, default: 0, null: false
+      t.string :role, default: :customer, null: false
       t.boolean :verified, default: false, null: false
       t.string :auth_token, null: false
       t.timestamps
