@@ -1,9 +1,13 @@
 <% password_digest = BCrypt::Password.create("password") %>
 
 one:
+  name: Pragya
   email_address: one@example.com
   password_digest: <%= password_digest %>
+  auth_token: 123456789abc
 
 two:
+  name: Pragya
   email_address: two@example.com
   password_digest: <%= password_digest %>
+  auth_token: 1234557778gdgv
