@@ -12,7 +12,7 @@ class SessionsController < ApplicationController
     elsif !user.verified?
       redirect_to new_email_verification_path, alert: 'Please verify your email first.'
     else
-      start_new_session_for user, remember: params[:remember_me] == '1'
+      start_new_session_for user
       redirect_to after_authentication_url
     end
   end
