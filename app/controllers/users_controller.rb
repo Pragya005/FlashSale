@@ -9,8 +9,8 @@ class UsersController < ApplicationController
     @user = User.new(user_params)
     respond_to do |format|
       if @user.save
-        start_new_session_for @user
-        format.html { redirect_to store_path, notice: 'Welcome! Your account has been created successfuly.' }
+        @user.send_verification_mail
+        format.html { redirect_to new_session_path, notice: 'Check your inbox to verify your mail.' }
         format.json { render json: { id: @user.id, email_address: @user.email_address, role: @user.role }, status: :created }
       else
         format.html { render :new, status: :unprocessable_entity }

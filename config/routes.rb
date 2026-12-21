@@ -2,7 +2,9 @@ Rails.application.routes.draw do
   resource :session, only: %i[new create destroy]
   resources :passwords, param: :token
   resources :users, only: %i[new create]
-  get '/store', to: 'store#index', as: 'store'
+  get '/', to: 'store#index', as: 'store'
+  resources :email_verifications, only: [:new, :create]
+  get 'email_verifications/:token', to: 'email_verifications#show', as: :email_verification
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
