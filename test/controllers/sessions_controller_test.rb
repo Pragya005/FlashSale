@@ -11,7 +11,13 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test 'create with valid credentials' do
     post session_path, params: { email_address: @user.email_address, password: 'password' }
 
-    assert_redirected_to store_path
-    assert cookies[:session_id]
+    assert_redirected_to new_email_verification_path
+  end
+
+  test 'create with invalid credentials' do
+    post session_path, params: { email_address: @user.email_address, password: 'wrong' }
+
+    assert_redirected_to new_session_path
+    assert_nil cookies[:session_id]
   end
 end
