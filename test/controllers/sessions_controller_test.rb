@@ -9,11 +9,15 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'create with valid credentials' do
+<<<<<<< HEAD
     @user.update_column(:verified_at, Time.current)
 
     assert_difference -> { @user.sessions.count }, 1 do
       post session_path, params: { email_address: @user.email_address, password: 'password' }
     end
+=======
+    post session_path, params: { email_address: @user.email_address, password: 'Password@1234' }
+>>>>>>> adea62c (add email_verification feature)
 
     assert_redirected_to store_path
     follow_redirect!
@@ -41,7 +45,6 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     @user.update_column(:verified_at, Time.current)
     post session_path, params: { email_address: @user.email_address, password: 'password' }
     session_record = @user.sessions.order(created_at: :desc).first
-
     delete session_path
 
     assert_response :see_other
