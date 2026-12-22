@@ -26,3 +26,4 @@ class EmailVerificationsController < ApplicationController
     end
   end
 end
+
