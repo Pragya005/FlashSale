@@ -10,6 +10,8 @@ class PasswordsController < ApplicationController
   def create
     PasswordsMailer.reset(@user).deliver_later
     redirect_to new_session_path, notice: t('.notice')
+      
+    # redirect_to new_user_path, notice: 'User doesn\'t exists. Sign Up to continue.'
   end
 
   def edit

@@ -20,10 +20,10 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   test 'create for an unknown user redirects but sends no mail' do
     post passwords_path, params: { email_address: 'missing-user@example.com' }
     assert_enqueued_emails 0
-    assert_redirected_to new_session_path
+    assert_redirected_to new_user_path
 
     follow_redirect!
-    assert_equal 'User not found!', flash[:notice]
+    assert_equal 'User doesn\'t exists. Sign Up to continue.', flash[:notice]
   end
 
   test 'edit' do
@@ -40,8 +40,10 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'update' do
+    new_password = 'Newpassword1234!'
+
     assert_changes -> { @user.reload.password_digest } do
-      put password_path(@user.password_reset_token), params: { password: 'new', password_confirmation: 'new' }
+      put password_path(@user.password_reset_token), params: { password: new_password, password_confirmation: new_password }
       assert_redirected_to new_session_path
     end
 
