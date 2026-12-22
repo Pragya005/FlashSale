@@ -5,8 +5,8 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     @user_params = {
       name: 'New User',
       email_address: 'new-user@example.com',
-      password: 'StrongPass1!',
-      password_confirmation: 'StrongPass1!'
+      password: 'Strong@Pass1!',
+      password_confirmation: 'Strong@Pass1!'
     }
   end
 
