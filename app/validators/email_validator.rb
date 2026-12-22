@@ -6,7 +6,7 @@ class EmailValidator < ActiveModel::EachValidator
       return
     end
     unless value.match?(EMAIL_REGEX)
-      record.errors.add(attribute, "is not a valid email address")
+      record.errors.add(attribute, 'is not a valid email address')
     end
   end
 end
