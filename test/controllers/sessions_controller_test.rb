@@ -9,7 +9,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'create with valid credentials' do
-    post session_path, params: { email_address: @user.email_address, password: 'password' }
+    post session_path, params: { email_address: @user.email_address, password: 'Password@1234' }
 
     assert_redirected_to store_path
     assert cookies[:session_id]
@@ -24,7 +24,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
   test 'destroy' do
     user = users(:one)
-    post session_path, params: { email_address: user.email_address, password: 'password' }
+    post session_path, params: { email_address: user.email_address, password: 'Password@123' }
     delete session_path
 
     assert_redirected_to new_session_path
