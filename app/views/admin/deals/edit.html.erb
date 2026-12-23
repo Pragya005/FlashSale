@@ -1,0 +1,7 @@
+<div class="mx-auto w-full max-w-2xl p-6">
+  <%= link_to "← Back to deal", admin_deal_path(@deal), class: "text-blue-600 hover:underline" %>
+
+  <h1 class="mt-4 mb-6 text-3xl font-bold">Edit deal</h1>
+
+  <%= render "form", deal: @deal %>
+</div>

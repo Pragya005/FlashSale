@@ -53,10 +53,10 @@ class Admin::DealsController < Admin::BaseController
   end
 
   private def set_deal
-    @deal = Deal.find(params[:id])
+    @deal = Deal.find_by_permalink(params[:id])
   end
 
   private def deal_params
-    params.expect(deals: [:title, :permalink, :price, :discounted_price, :quantity, :tax_percentage, :status, :publishes_at, :expires_at])
+    params.expect(deal: [:title, :permalink, :description, :price, :discounted_price, :quantity, :tax_percentage, :publishes_at, :expires_at, images: []])
   end
 end
