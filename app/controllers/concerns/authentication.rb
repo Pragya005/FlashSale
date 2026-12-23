@@ -26,11 +26,22 @@ module Authentication
     end
 
     def find_session_by_cookie
-      Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      session = Session.find_by(id: cookies.signed[:session_id]) if cookies.signed[:session_id]
+      return unless session
+
+      if session.idle_expired?
+        session.destroy
+        cookies.delete(:session_id)
+        return
+      end
+
+      session.touch unless session.remember?
+      session
     end
 
     def request_authentication
       session[:return_to_after_authenticating] = request.url
+      flash[:alert] = 'Please login to proceed'
       redirect_to new_session_path
     end
 
@@ -38,10 +49,12 @@ module Authentication
       session.delete(:return_to_after_authenticating) || store_url
     end
 
-    def start_new_session_for(user)
-      user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip).tap do |session|
+    def start_new_session_for(user, remember: false)
+      user.sessions.create!(user_agent: request.user_agent, ip_address: request.remote_ip, remember_me_created_at: (Time.current if remember)).tap do |session|
         Current.session = session
-        cookies.signed.permanent[:session_id] = { value: session.id, httponly: true, same_site: :lax }
+        cookie = { value: session.id, httponly: true, same_site: :lax }
+        cookie[:expires] = 4.weeks.from_now if remember
+        cookies.signed[:session_id] = cookie
       end
     end
 

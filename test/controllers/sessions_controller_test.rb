@@ -25,9 +25,37 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 =======
 >>>>>>> b44524a (fixed lint and test case)
 
+    session_record = @user.sessions.order(created_at: :desc).first
+    assert_nil session_record.remember_me_created_at
+    assert_no_match(/expires=/i, session_cookie_header)
+
     assert_redirected_to store_path
     follow_redirect!
     assert_response :success
+  end
+
+  test 'create with remember me keeps the session alive past the inactivity timeout' do
+    @user.update_column(:verified_at, Time.current)
+
+    post session_path, params: {
+      email_address: @user.email_address,
+      password: 'password',
+      remember_me: '1'
+    }
+
+    assert_redirected_to store_path
+    session_record = @user.sessions.order(created_at: :desc).first
+    assert_predicate session_record, :remember?
+    assert_match(/expires=/i, session_cookie_header)
+
+    stale_updated_at = 16.minutes.ago.change(usec: 0)
+    session_record.update_column(:updated_at, stale_updated_at)
+
+    get store_path
+
+    assert_response :success
+    assert Session.exists?(session_record.id)
+    assert_equal stale_updated_at, session_record.reload.updated_at
   end
 
   test 'create with invalid credentials' do
@@ -60,4 +88,10 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     get store_path
     assert_redirected_to new_session_path
   end
+
+  private
+    def session_cookie_header
+      Array(response.headers['Set-Cookie']).find { |header| header.include?('session_id=') } ||
+        flunk('session_id cookie was not set')
+    end
 end
