@@ -11,6 +11,11 @@
     </div>
 
     <div class="col-span-6 sm:flex sm:items-center sm:gap-4">
+      <div>
+        <%= form.label :remember_me %>
+        <%= form.check_box :remember_me, { class: "rounded border-gray-300" }, '1', '0' %>
+      </div>
+      
       <div class="inline">
         <%= form.submit "Sign in", class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
       </div>
