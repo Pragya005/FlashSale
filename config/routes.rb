@@ -5,5 +5,6 @@ Rails.application.routes.draw do
   resources :users, only: %i[new create destroy]
   resources :email_verifications, only: [:new, :create]
   get 'email_verifications/:token', to: 'email_verifications#show', as: :email_verification
+
   get 'up' => 'rails/health#show', as: :rails_health_check
 end

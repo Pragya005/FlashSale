@@ -37,19 +37,20 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='user[password_confirmation]']"
   end
 
-  test 'create with valid details creates a user and starts a session' do
+  test 'create with valid details creates an unverified user and sends a verification email' do
     assert_difference -> { User.count }, 1 do
-      assert_difference -> { Session.count }, 1 do
-        post users_path, params: { user: @user_params }
+      assert_no_difference -> { Session.count } do
+        assert_enqueued_emails 1 do
+          post users_path, params: { user: @user_params }
+        end
       end
     end
 
     user = User.find_by!(email_address: @user_params[:email_address])
-    assert_redirected_to store_path
-    assert_equal user, user.sessions.first.user
-
-    follow_redirect!
-    assert_response :success
+    assert_redirected_to new_session_path
+    assert_nil user.verified_at
+    assert user.verification_sent_at
+    assert_equal 'Check your inbox to verify your mail.', flash[:notice]
   end
 
   test 'create with invalid details re-renders the form with validation errors' do
@@ -68,8 +69,10 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
 
   test 'create with valid JSON details returns the created user' do
     assert_difference -> { User.count }, 1 do
-      assert_difference -> { Session.count }, 1 do
-        post users_path, params: { user: @user_params }, as: :json
+      assert_no_difference -> { Session.count } do
+        assert_enqueued_emails 1 do
+          post users_path, params: { user: @user_params }, as: :json
+        end
       end
     end
 
