@@ -10,14 +10,20 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
 
   test 'create with valid credentials' do
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> b44524a (fixed lint and test case)
     @user.update_column(:verified_at, Time.current)
 
     assert_difference -> { @user.sessions.count }, 1 do
       post session_path, params: { email_address: @user.email_address, password: 'password' }
     end
+<<<<<<< HEAD
 =======
     post session_path, params: { email_address: @user.email_address, password: 'Password@1234' }
 >>>>>>> adea62c (add email_verification feature)
+=======
+>>>>>>> b44524a (fixed lint and test case)
 
     assert_redirected_to store_path
     follow_redirect!
