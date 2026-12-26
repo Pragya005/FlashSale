@@ -3,6 +3,7 @@ class User < ApplicationRecord
   has_secure_token :auth_token
   enum :role, { admin: 'admin', customer: 'customer' }
   has_many :sessions, dependent: :destroy
+  has_many :addresses, dependent: :destroy
   generates_token_for :email_verification, expires_in: 24.hours do
     [email_address, verified_at]
   end
