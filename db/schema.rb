@@ -20,6 +20,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_051600) do
     t.string "user_agent"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "remember_me_created_at", precision: nil
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
