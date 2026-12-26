@@ -1,5 +1,6 @@
 class UsersController < ApplicationController
   allow_unauthenticated_access only: %i[new create]
+  before_action :set_user, only: :destroy
 
   def new
     @user = User.new
@@ -18,6 +19,24 @@ class UsersController < ApplicationController
         format.json { render json: { errors: @user.errors.full_messages }, status: :unprocessable_entity }
       end
     end
+  end
+
+  def destroy
+    unless @user == Current.user
+      redirect_to store_path, alert: 'You can only delete your own account.', status: :see_other
+      return
+    end
+
+    if @user.destroy
+      cookies.delete(:session_id)
+      redirect_to new_session_path, notice: 'Your account has been deleted.', status: :see_other
+    else
+      redirect_to store_path, alert: 'Could not delete your account.', status: :see_other
+    end
+  end
+
+  private def set_user
+    @user = User.find_by_id(params[:id])
   end
 
   private def user_params

@@ -2,7 +2,7 @@ Rails.application.routes.draw do
   get '/', to: 'store#index', as: 'store'
   resource :session, only: [:new, :create, :destroy]
   resources :passwords, param: :token
-  resources :users, only: %i[new create]
+  resources :users, only: %i[new create destroy]
   root 'sessions#new'
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

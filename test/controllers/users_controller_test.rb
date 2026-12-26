@@ -10,6 +10,22 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     }
   end
 
+  test 'destroy deletes the signed-in user and their sessions' do
+    user = users(:one)
+    post session_path, params: { email_address: user.email_address, password: 'password' }
+    assert_redirected_to store_path
+
+    assert_difference -> { User.count }, -1 do
+      assert_difference -> { Session.count }, -1 do
+        delete user_path(user)
+      end
+    end
+
+    assert_redirected_to new_session_path
+    assert_equal 'Your account has been deleted.', flash[:notice]
+    assert_not User.exists?(user.id)
+  end
+
   test 'new renders the signup form' do
     get new_user_path
 
