@@ -9,21 +9,11 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'create with valid credentials' do
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> b44524a (fixed lint and test case)
     @user.update_column(:verified_at, Time.current)
 
     assert_difference -> { @user.sessions.count }, 1 do
       post session_path, params: { email_address: @user.email_address, password: 'password' }
     end
-<<<<<<< HEAD
-=======
-    post session_path, params: { email_address: @user.email_address, password: 'Password@1234' }
->>>>>>> adea62c (add email_verification feature)
-=======
->>>>>>> b44524a (fixed lint and test case)
 
     session_record = @user.sessions.order(created_at: :desc).first
     assert_nil session_record.remember_me_created_at
