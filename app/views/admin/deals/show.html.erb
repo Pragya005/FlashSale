@@ -2,9 +2,11 @@
   <main class="<%= @deal.publishable? ? 'lg:col-span-3' : 'lg:col-span-2' %>">
     <%= link_to "← Back to deals", admin_deals_path, class: "text-blue-600 hover:underline" %>
 
-    <h1 class="mt-4 text-3xl font-bold"><%= @deal.title.presence || "Untitled deal" %></h1>
-    <% if @deal.publishable? %>
-      <p class="mt-1 text-green-700">Publishable</p>
+    <h1 class="mt-4 text-3xl font-bold"><%= @deal.title %></h1>
+    <% if @deal.published? %>
+      <p class="mt-1 text-green-700">Published</p>
+    <% elsif @deal.draft? && @deal.publishable? %>
+      <p class="mt-1 text-yellow-400">Publishable</p>
     <% end %>
 
     <% if @deal.images.attached? %>
@@ -22,8 +24,9 @@
          "Discounted price" => (number_to_currency(@deal.discounted_price, unit: "₹") if @deal.discounted_price),
          "Quantity" => @deal.quantity,
          "Tax" => (number_to_percentage(@deal.tax_percentage, precision: 2) if @deal.tax_percentage),
-         "Publishes at" => (l(@deal.publishes_at, format: :long) if @deal.publishes_at),
-         "Expires at" => (l(@deal.expires_at, format: :long) if @deal.expires_at)
+         "Publishes on (10:00 AM IST)" => (l(@deal.publishes_on, format: :long) if @deal.publishes_on),
+         "Unpublishes on (10:00 AM IST)" => (l(@deal.unpublishes_on, format: :long) if @deal.unpublishes_on),
+         "Status" => @deal.status.capitalize
        } %>
 
     <dl class="mt-6 border-t border-gray-200">
@@ -36,14 +39,24 @@
     </dl>
 
     <div class="mt-6 flex items-center gap-6">
-      <%= link_to "Edit", edit_admin_deal_path(@deal), class: "rounded bg-blue-600 px-5 py-2 text-white hover:bg-blue-700" %>
+      <% unless @deal.live? || @deal.expired? %>
+        <%= link_to "Edit", edit_admin_deal_path(@deal), class: "rounded bg-blue-600 px-5 py-2 text-white hover:bg-blue-700" %>
+      <% end %>
+      <% if @deal.draft? && @deal.publishable? %>
+        <%= button_to "Publish deal", publish_admin_deal_path(@deal), method: :patch, disabled: !@deal.publishable?,
+              class: "rounded bg-green-600 px-5 py-2 text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50" %>
+      <% end %>
+      <% if @deal.published? %>
+        <%= button_to "Unpublish deal", unpublish_admin_deal_path(@deal), method: :patch, disabled: !@deal.publishable?,
+              class: "rounded bg-green-600 px-5 py-2 text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50" %>
+      <% end %>
       <%= button_to "Delete", admin_deal_path(@deal), method: :delete,
             form: { data: { turbo_confirm: "Delete this deal?" } },
             class: "cursor-pointer text-red-600 hover:underline" %>
     </div>
   </main>
 
-  <% unless @deal.publishable? %>
+  <% if !@deal.publishable? && @deal.status == 'draft'%>
     <aside class="h-fit rounded-lg border border-amber-300 bg-amber-50 p-5 text-amber-950">
       <details>
         <summary class="cursor-pointer font-semibold text-amber-800">
@@ -59,7 +72,5 @@
         </div>
       </details>
     </aside>
-  <% else %>
-    <p class="font-semibold text-amber-800">Publishable</p>
   <% end %>
 </div>

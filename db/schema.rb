@@ -50,15 +50,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_112654) do
     t.decimal "discounted_price"
     t.integer "quantity", default: 0
     t.string "status", default: "draft"
-    t.decimal "tax_percentage", precision: 5, scale: 2, default: "0.0"
-    t.datetime "publishes_at", precision: nil
+    t.decimal "tax_percentage", precision: 5, scale: 2
+    t.date "publishes_on"
     t.boolean "publishable", default: false
-    t.datetime "expires_at", precision: nil
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["permalink"], name: "index_deals_on_permalink", unique: true
     t.index ["publishable"], name: "index_deals_on_publishable"
-    t.index ["publishes_at"], name: "index_deals_on_publishes_at"
+    t.index ["publishes_on"], name: "index_deals_on_publishes_on"
     t.index ["status"], name: "index_deals_on_status"
     t.index ["title"], name: "index_deals_on_title"
   end
