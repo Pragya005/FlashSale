@@ -11,31 +11,47 @@
           <tr class="border-b border-gray-300 text-gray-500">
             <th class="py-3 pr-4 font-medium">Title</th>
             <th class="py-3 pr-4 font-medium">Price</th>
+            <th class="py-3 pr-4 font-medium">Discounted Price</th>
             <th class="py-3 pr-4 font-medium">Quantity</th>
-            <th class="py-3 pr-4 font-medium">Publishes at</th>
+            <th class="py-3 pr-4 font-medium">Schedule (10:00 AM IST)</th>
+            <th class="py-3 pr-4 font-medium">Publishable?</th>
             <th class="py-3 pr-4 font-medium">Status</th>
             <th class="py-3 font-medium">Actions</th>
           </tr>
         </thead>
         <tbody>
           <% @deals.each do |deal| %>
-            <% price = deal.discounted_price || deal.price %>
             <tr class="border-b border-gray-200">
               <td class="py-3 pr-4">
-                <%= link_to deal.title.presence || "Untitled deal", admin_deal_path(deal), class: "text-blue-600 hover:underline" %>
+                <%= link_to deal.title, admin_deal_path(deal), class: "text-blue-600 hover:underline" %>
               </td>
-              <td class="py-3 pr-4"><%= price ? number_to_currency(price, unit: "₹") : "Not set" %></td>
+              <td class="py-3 pr-4"><%= deal.price ? number_to_currency(deal.price, unit: "₹") : "Not set" %></td>
+              <td class="py-3 pr-4"><%= deal.discounted_price ? number_to_currency(deal.discounted_price, unit: "₹") : "Not set" %></td>
               <td class="py-3 pr-4"><%= deal.quantity %></td>
-              <td class="py-3 pr-4"><%= deal.publishes_at ? l(deal.publishes_at, format: :short) : "Not set" %></td>
-              <td class="py-3 pr-4 <%= deal.publishable? ? 'text-green-700' : 'text-amber-700' %>">
-                <%= deal.publishable? ? "Publishable" : "Unpublishable" %>
+              <td class="py-3 pr-4">
+                <% if deal.publishes_on %>
+                  <%= l(deal.publishes_on, format: :short) %><br>
+                  <span class="text-sm text-gray-500">Expires <%= l(deal.unpublishes_on, format: :short) %></span>
+                <% else %>
+                  Not set
+                <% end %>
               </td>
+              <td class="py-3 pr-4 <%= deal.publishable? ? 'text-green-700' : 'text-amber-700' %>">
+                <% if deal.status == 'draft' %>
+                  <%= deal.publishable? ? "Publishable" : "Unpublishable" %>
+                <% else %>
+                  -
+                <% end %>
+              </td>
+              <td class="py-3 pr-4"><%= deal.status.to_s.capitalize %></td>
               <td class="py-3">
                 <div class="flex gap-4">
-                  <%= link_to "Edit", edit_admin_deal_path(deal), class: "text-blue-600 hover:underline" %>
-                  <%= button_to "Delete", admin_deal_path(deal), method: :delete,
-                        form: { data: { turbo_confirm: "Delete this deal?" } },
-                        class: "cursor-pointer text-red-600 hover:underline" %>
+                  <% unless deal.live? || deal.expired? %>
+                    <%= link_to "Edit", edit_admin_deal_path(deal), class: "text-blue-600 hover:underline" %>
+                    <%= button_to "Delete", admin_deal_path(deal), method: :delete,
+                          form: { data: { turbo_confirm: "Delete this deal?" } },
+                          class: "cursor-pointer text-red-600 hover:underline" %>
+                  <% end %>
                 </div>
               </td>
             </tr>

@@ -11,3 +11,9 @@ two:
   email_address: two@example.com
   password_digest: <%= password_digest %>
   auth_token: qwertyuioplkjhgfdaszxcvbnm
+
+three:
+  name: admin
+  email_address: admin@depot.com
+  password_digest: <%= password_digest %>
+  auth_token: asdfghjjkiut

@@ -1,53 +1,59 @@
 class Deal < ApplicationRecord
-  PERMALINK_FORMAT = /\A[A-Za-z0-9]+(?:-[A-Za-z0-9]+){2,}\z/.freeze
   MIN_IMAGES = 2
+  MAX_IMAGES = 6
   MIN_QUANTITY = 10
-  REQUIRED_FOR_PUBLISHING = %i[title permalink description price discounted_price quantity tax_percentage publishes_at].freeze
+  PUBLISH_TIME_ZONE = 'Asia/Kolkata'
+  PUBLISH_HOUR = 10
+  REQUIRED_FOR_PUBLISHING = %i[title permalink description price discounted_price quantity tax_percentage publishes_on].freeze
   ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif']
   MAX_DEALS_PER_DAY = 2
   MIN_TAX_PERCENTAGE = 0
   MAX_TAX_PERCENTAGE = 28
   enum :status, { draft: 'draft', published: 'published', live: 'live', expired: 'expired' }
-  
+
   has_many_attached :images
   validates :title, :permalink, presence: true
   validates :price, numericality: { greater_than: 0, if: -> { price.present? } }
-  validate :acceptable_images, if: ->{ images.attached? }
-  validates :permalink, uniqueness: true, format: { with: PERMALINK_FORMAT }
-  validates :discounted_price, comparison: { less_than: :price }
+  validate :acceptable_images, if: -> { images.attached? }
+  validate :images_within_limit
+  validates :permalink, uniqueness: true, permalink: true
+  validates :discounted_price, comparison: { less_than: :price }, allow_nil: true
   validates :tax_percentage, numericality: { in: MIN_TAX_PERCENTAGE..MAX_TAX_PERCENTAGE }, allow_nil: true
-  validates :publishes_at, presence: { message: 'Cannot define expiry without publishing date.' }, if: ->{ expires_at.present? }
-  validate :expiry?, if: ->{ publishes_at.present? && expires_at.present? }
-  validate :publishes_at_change_allowed, if: :will_save_change_to_publishes_at?
+  validate :check_status_change_allowed, on: :update, if: :will_save_change_to_status?
+  validate :check_publishes_on_change_allowed, on: :update, if: :will_save_change_to_publishes_on?
+  validate :prevent_updates_after_live, on: :update
 
-  before_validation :set_expiry, if: ->{ publishes_at.present? && expires_at.blank? }
-  before_save :set_publishable
+  before_save :set_publishable, if: -> { new_record? || draft? || published? }
 
   def to_param
     permalink.presence || id&.to_s
   end
 
-  def expiry?
-    if expires_at <= publishes_at
-      errors.add(:expires_at, 'Expiry must be greater than publish time.')
-    elsif expires_at > publishes_at + 24.hours
-      errors.add(:expires_at, 'Deal must expire within 24 hours of its publish')
-    end
+  def scheduled_publish_at
+    scheduled_time_for(publishes_on)
+  end
+
+  def scheduled_unpublish_at
+    scheduled_time_for(unpublishes_on)
+  end
+
+  def unpublishes_on
+    publishes_on + 1.day if publishes_on.present?
   end
 
   def acceptable_images
     return unless images.attached?
- 
+
     images.each do |image|
-      unless ACCEPTABLE_IMAGE_TYPES.include?(image.content_type)
+      unless ACCEPTED_IMAGE_TYPES.include?(image.content_type)
         errors.add(:image, 'must be a JPEG, PNG, or GIF')
         break
       end
     end
   end
 
-  def meets_publishing_criteria?
-    publishability_issues.empty?
+  def images_within_limit
+    errors.add(:images, "cannot exceed #{MAX_IMAGES} images.") if images.size > MAX_IMAGES
   end
 
   def publishability_issues
@@ -64,37 +70,60 @@ class Deal < ApplicationRecord
       issues << "Quantity must be greater than #{MIN_QUANTITY}."
     end
 
-    if publishes_at.present? && !publish_slot_available?
+    if publishes_on.present? && !publish_slot_available?
       issues << "A maximum of #{MAX_DEALS_PER_DAY} publishable deals can be scheduled on the same date."
+    end
+
+    if status == 'draft' && scheduled_publish_at.present? && scheduled_publish_at <= 24.hours.from_now
+      issues << 'Publish date must be more than 24 hours from now.'
     end
 
     issues
   end
 
-  private def set_expiry
-    self.expires_at = publishes_at + 24.hours
-  end
-
   private def set_publishable
-    self.publishable = meets_publishing_criteria?
+    issues = publishability_issues
+    self.publishable = issues.empty?
+    if status == 'published' && !publishable
+      issues.each { |issue| errors.add(:base, issue) }
+      throw :abort
+    end
   end
 
-  private def publishes_at_change_allowed
+  private def check_status_change_allowed
+    if status == 'published' && status_in_database != 'published' && !scheduled_more_than_24_hours_away?
+      errors.add(:base, 'Deal can\'t be published within 24 hours of its scheduled start.')
+    elsif status == 'draft' && status_in_database == 'published' && !scheduled_more_than_24_hours_away?
+      errors.add(:base, 'Deal can\'t be unpublished within 24 hours of its scheduled start.')
+    end
+  end
+
+  private def check_publishes_on_change_allowed
     return unless persisted?
 
-    previous_publishes_at = publishes_at_in_database
-    if status_in_database.in?(%w[published live expired]) ||
-        (previous_publishes_at.present? && previous_publishes_at <= Time.current) ||
-        (expires_at_in_database.present? && expires_at_in_database <= Time.current)
-      errors.add(:publishes_at, "can't be changed once the deal is published or over.")
-    elsif previous_publishes_at.present? &&
-        (previous_publishes_at <= 24.hours.from_now ||
-          (publishes_at.present? && publishes_at <= 24.hours.from_now))
-      errors.add(:publishes_at, "can't be changed within 24 hours of its scheduled start.")
+    previous_publish_at = scheduled_time_for(publishes_on_in_database)
+    if status_in_database == 'published' && previous_publish_at.present? && previous_publish_at <= 24.hours.from_now
+      errors.add(:publishes_on, 'can\'t be changed once published and going live within 24 hours.')
+    elsif scheduled_publish_at.present? && scheduled_publish_at <= 24.hours.from_now
+      errors.add(:publishes_on, 'can\'t be set to publish within 24 hours.')
+    end
+  end
+
+  private def prevent_updates_after_live
+    if status_in_database.in?(%w[live expired])
+      errors.add(:base, 'Live or expired deals cannot be modified.')
     end
   end
 
   private def publish_slot_available?
-    Deal.where(publishable: true, publishes_at: publishes_at.all_day).where.not(id: id).count < MAX_DEALS_PER_DAY
+    Deal.where(status: :published, publishes_on: publishes_on).where.not(id: id).count < MAX_DEALS_PER_DAY
+  end
+
+  private def scheduled_more_than_24_hours_away?
+    scheduled_publish_at.present? && scheduled_publish_at > 24.hours.from_now
+  end
+
+  private def scheduled_time_for(date)
+    date.in_time_zone(PUBLISH_TIME_ZONE).change(hour: PUBLISH_HOUR) if date.present?
   end
 end
