@@ -20,6 +20,10 @@ class UsersController < ApplicationController
     end
   end
 
+  def addresses
+    @addresses = Current.user.addresses.order(created_at: :desc)
+  end
+
   def destroy
     unless @user == Current.user
       redirect_to store_path, alert: t('.destruction_alert'), status: :see_other

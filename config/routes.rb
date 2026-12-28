@@ -2,7 +2,9 @@ Rails.application.routes.draw do
   get '/', to: 'store#index', as: 'store'
   resource :session, only: [:new, :create, :destroy]
   resources :passwords, param: :token, only: %i[new create edit update]
+  get "users/addresses", to: "users#addresses", as: :user_addresses
   resources :users, only: %i[new create destroy]
+  resources :addresses, only: %i[new create edit update destroy]
   resources :email_verifications, only: [:new, :create]
   get 'email_verifications/:token', to: 'email_verifications#show', as: :email_verification
   namespace 'admin' do

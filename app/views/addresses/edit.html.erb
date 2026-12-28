@@ -1,0 +1,9 @@
+<div class="mx-auto w-full max-w-2xl p-6">
+  <%= link_to "Back to store", store_path, class: "text-blue-600 hover:underline" %>
+
+  <h1 class="mt-4 mb-6 text-3xl font-bold text-gray-900">Edit address</h1>
+
+  <%= render "form", address: @address %>
+
+  <%= link_to "Your addresses", user_addresses_path, class: "mt-5 inline-block text-blue-600 hover:underline" %>
+</div>
