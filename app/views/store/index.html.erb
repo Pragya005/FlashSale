@@ -1,1 +1,79 @@
+<% showing_expired_deals = @deals.empty? %>
+<% displayed_deals = showing_expired_deals ? @past_deals : @deals %>
+<div class="w-full py-2">
+  <div class="mb-2 mt-2 text-center">
+    <h1 class="text-4xl font-bold text-gray-900"><%= @showing_expired_deals ? "Recent deals" : "Live deals" %></h1>
+    <p class="mt-2 text-gray-600">
+      <%= @showing_expired_deals ? "Take a look at our most recent expired deals." : "Explore today's offers." %>
+    </p>
+  </div>
 
+  <% if displayed_deals.any? %>
+    <section class="mx-auto w-[70%]" data-controller="deal-carousel">
+      <% if displayed_deals.size > 1 %>
+        <div class="mb-4 flex justify-end gap-2">
+          <button type="button" data-action="deal-carousel#previous" class="rounded-full border border-gray-300 bg-white px-4 py-2 text-gray-700 shadow-sm hover:bg-gray-100">
+            &larr;
+          </button>
+          <button type="button" data-action="deal-carousel#next" class="rounded-full border border-gray-300 bg-white px-4 py-2 text-gray-700 shadow-sm hover:bg-gray-100">
+            &rarr;
+          </button>
+        </div>
+      <% end %>
+
+      <div class="overflow-hidden rounded-2xl">
+        <div data-deal-carousel-target="track" class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth">
+          <% displayed_deals.each do |deal| %>
+            <% images = deal.images %>
+            <div class="deal-card w-full shrink-0 snap-center overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
+              <div class="relative aspect-video overflow-hidden bg-gray-100" data-controller="deal-images">
+                <% if images.attached? %>
+                  <% images.each_with_index do |image, index| %>
+                    <%= image_tag image, alt: "#{deal.title} image #{index + 1}", class: "absolute inset-0 h-full w-full object-cover", hidden: index.positive?, data: { deal_images_target: "image" } %>
+                  <% end %>
+
+                  <% if images.size > 1 %>
+                    <button type="button" data-action="deal-images#previous" aria-label="Previous deal image" class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 px-3 py-2 text-white hover:bg-black/80">
+                      &larr;
+                    </button>
+                    <button type="button" data-action="deal-images#next" aria-label="Next deal image" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 px-3 py-2 text-white hover:bg-black/80">
+                      &rarr;
+                    </button>
+                  <% end %>
+                <% else %>
+                  <div class="flex h-full items-center justify-center text-gray-500">No image available</div>
+                <% end %>
+
+                <% if showing_expired_deals %>
+                  <span class="absolute left-4 top-4 rounded-full bg-gray-900/80 px-3 py-1 text-sm font-semibold text-white">Expired</span>
+                <% end %>
+              </div>
+
+              <div class="p-6">
+                <h2 class="text-2xl font-bold text-gray-900"><%= deal.title %></h2>
+                <% if deal.description.present? %>
+                  <p class="mt-3 text-gray-600"><%= deal.description %></p>
+                <% end %>
+
+                <div class="mt-5 flex flex-wrap items-baseline gap-3">
+                  <% if deal.discounted_price.present? %>
+                    <span class="text-2xl font-bold text-blue-700"><%= number_to_currency(deal.discounted_price, unit: "₹") %></span>
+                    <% if deal.price.present? %>
+                      <span class="text-gray-500 line-through"><%= number_to_currency(deal.price, unit: "₹") %></span>
+                    <% end %>
+                  <% elsif deal.price.present? %>
+                    <span class="text-2xl font-bold text-gray-900"><%= number_to_currency(deal.price, unit: "₹") %></span>
+                  <% end %>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </section>
+  <% else %>
+    <div class="mx-auto w-[70%] rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-600">
+      No deals are available right now. Please check back soon.
+    </div>
+  <% end %>
+</div>

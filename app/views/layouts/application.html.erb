@@ -23,21 +23,20 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-     <% if alert = flash[:alert] %>
-      <p class="py-2 px-3 bg-red-50 mb-5 text-red-500 font-medium rounded-lg inline-block" id="alert"><%= alert %></p>
-    <% end %>
-
-    <% if notice = flash[:notice] %>
-      <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-lg inline-block" id="notice"><%= notice %></p>
-    <% end %>
-    <div>
+  <body class="min-h-screen bg-gray-50">
+    <%= render 'layouts/top_navbar' %>
+    <div class="flex flex-col md:flex-row">
       <% if authenticated? %>
-        <%= button_to 'Logout', session_path, method: :delete %>
+        <%= render 'layouts/navbar' %>
       <% end %>
+
+      <div class="min-w-0 flex-1">
+        <%= render 'layouts/notice' %>
+
+        <main class="container mx-auto mt-4 flex w-full px-5">
+          <%= yield %>
+        </main>
+      </div>
     </div>
-    <main class="container w-full mt-4 px-5 flex">
-      <%= yield %>
-    </main>
   </body>
 </html>
