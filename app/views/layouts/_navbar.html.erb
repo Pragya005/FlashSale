@@ -1,8 +1,10 @@
 <aside class="sticky top-16 flex w-full shrink-0 flex-col items-stretch border-r border-green-800 bg-green-700 px-6 py-4 shadow-sm md:h-[calc(100vh-4rem)] md:w-64">
   <nav class="mt-4 flex flex-col gap-2 md:mt-8">
     <%= link_to 'Profile', user_profile_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
+    <%= link_to 'Live Deals', store_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
+    <%= link_to 'Upcoming Deals', upcoming_deals_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
     <% if Current.user.role == 'admin' %>
-      <%= link_to 'Deals', admin_deals_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
+      <%= link_to 'All Deals', admin_deals_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
     <% end %>
   </nav>
 

@@ -1,0 +1,8 @@
+<div class="w-full py-2">
+  <div class="mb-2 mt-2 text-center">
+    <h1 class="text-4xl font-bold text-gray-900">Upcoming deals</h1>
+    <p class="mt-2 text-gray-600">These deals will be published tomorrow.</p>
+  </div>
+
+  <%= render 'deal_carousel', deals: @deals, deals_status: 'upcoming' %>
+</div>

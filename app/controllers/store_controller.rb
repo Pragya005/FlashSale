@@ -5,4 +5,8 @@ class StoreController < ApplicationController
       @past_deals = Deal.expired.with_attached_images.order(publishes_on: :desc, created_at: :desc).limit(Deal::MAX_DEALS_PER_DAY).to_a
     end
   end
+
+  def upcoming_deals
+    @deals = Deal.published.where(publishes_on: Date.tomorrow).limit(Deal::MAX_DEALS_PER_DAY)
+  end
 end
