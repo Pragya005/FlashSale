@@ -24,6 +24,7 @@ class Deal < ApplicationRecord
   validate :prevent_updates_after_live, on: :update
 
   before_save :set_publishable, if: -> { new_record? || draft? || published? }
+  before_destroy :prevent_deletion_of_live_and_expired_deals
 
   def to_param
     permalink.presence || id&.to_s
@@ -81,6 +82,13 @@ class Deal < ApplicationRecord
     issues
   end
 
+  private def prevent_deletion_of_live_and_expired_deals
+    if status_in_database.in?(%w[live expired])
+      errors.add(:base, 'Live or expired deals cannot be deleted.')
+      throw :abort
+    end
+  end
+
   private def set_publishable
     issues = publishability_issues
     self.publishable = issues.empty?
@@ -110,7 +118,15 @@ class Deal < ApplicationRecord
   end
 
   private def prevent_updates_after_live
-    if status_in_database.in?(%w[live expired])
+    return unless status_in_database.in?(%w[live expired])
+
+    allowed = ['updated_at']
+    if status_in_database == 'live'
+      allowed << 'quantity'
+      allowed << 'status' if status == 'expired'
+    end
+
+    if (changed - allowed).any? || attachment_changes.any?
       errors.add(:base, 'Live or expired deals cannot be modified.')
     end
   end
