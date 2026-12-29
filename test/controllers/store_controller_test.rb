@@ -30,6 +30,7 @@ class StoreControllerTest < ActionDispatch::IntegrationTest
     assert_select '.deal-card', text: /Expired Deal Newest/
     assert_select '.deal-card', text: /Expired Deal Middle/
     assert_select '.deal-card', text: /Expired Deal Oldest/, count: 0
+    assert_select '.deal-card button', text: 'Add to Cart', count: 0
   end
 
   test 'shows live deals instead of expired deals when live deals exist' do
@@ -41,6 +42,7 @@ class StoreControllerTest < ActionDispatch::IntegrationTest
     assert_select '.deal-card', count: 1
     assert_select '.deal-card', text: /Live Deal/
     assert_select '.deal-card span', text: 'Expired', count: 0
+    assert_select '.deal-card button', text: 'Add to Cart', count: 1
   end
 
   private def sign_in_user
