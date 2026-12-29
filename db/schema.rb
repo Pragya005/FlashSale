@@ -91,10 +91,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_074334) do
 
   create_table "line_items", force: :cascade do |t|
     t.bigint "cart_id", null: false
-    t.decimal "price"
+    t.decimal "price", precision: 10, scale: 2
     t.bigint "deal_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["cart_id", "deal_id"], name: "index_line_items_on_cart_id_and_deal_id", unique: true
     t.index ["cart_id"], name: "index_line_items_on_cart_id"
     t.index ["deal_id"], name: "index_line_items_on_deal_id"
   end

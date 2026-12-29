@@ -1,3 +1,16 @@
 <header class="sticky top-0 z-50 flex h-16 w-full items-center border-b border-gray-200 bg-green-700 px-6 shadow-sm">
   <%= link_to "FlashSale", store_path, class: "text-2xl font-bold text-white hover:text-green-100" %>
+  <% if authenticated? %>
+    <%= link_to cart_path, class: "relative ml-auto text-white hover:text-green-100" do %>
+      <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="20" r="1" />
+        <circle cx="18" cy="20" r="1" />
+        <path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L21 7H6" />
+      </svg>
+
+      <% if Current.user.cart&.line_items&.exists? %>
+        <span class="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-green-700 bg-red-500"></span>
+      <% end %>
+    <% end %>
+  <% end %>
 </header>

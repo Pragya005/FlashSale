@@ -17,7 +17,8 @@
           <div class="deal-card w-full shrink-0 snap-center overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
             <%= render 'deal_images', deal: deal, images: deal.images, deals_status: deals_status %>
 
-            <div class="p-6">
+            <div class="flex items-end justify-between gap-4 p-6">
+            <div class="min-w-0 flex-1">
               <h2 class="text-2xl font-bold text-gray-900"><%= deal.title %></h2>
               <% if deal.description.present? %>
                 <p class="mt-3 text-gray-600"><%= deal.description %></p>
@@ -36,6 +37,15 @@
               <% if deal.tax_percentage.present? %>
                 <p class="mt-2 text-sm text-gray-600">Tax applicable: <%= number_to_percentage(deal.tax_percentage, precision: 2) %></p>
               <% end %>
+            </div>
+            <% if deals_status == 'live' %>
+              <div class="shrink-0">
+                <%= button_to 'Add to Cart', line_items_path,
+                  method: :post,
+                  params: { line_item: { deal_id: deal.id } },
+                  class: 'rounded-lg bg-green-700 px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-green-800' %>
+              </div>
+            <% end %>
             </div>
           </div>
         <% end %>
