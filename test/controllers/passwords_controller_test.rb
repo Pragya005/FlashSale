@@ -23,7 +23,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_user_path
 
     follow_redirect!
-    assert_equal 'User doesn\'t exists. Sign Up to continue.', flash[:notice]
+    assert_equal 'User does not exist. Sign Up to continue.', flash[:notice]
   end
 
   test 'edit' do

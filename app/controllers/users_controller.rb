@@ -11,10 +11,9 @@ class UsersController < ApplicationController
     respond_to do |format|
       if @user.save
         start_new_session_for @user
-        format.html { redirect_to store_path, notice: 'Welcome! Your account has been created successfuly.' }
+        format.html { redirect_to store_path, notice: t('.account_creation') }
         format.json { render json: { id: @user.id, email_address: @user.email_address, role: @user.role }, status: :created }
       else
-        flash.now[:alert] = 'Something went wrong'
         format.html { render :new, status: :unprocessable_entity }
         format.json { render json: { errors: @user.errors.full_messages }, status: :unprocessable_entity }
       end
@@ -23,15 +22,15 @@ class UsersController < ApplicationController
 
   def destroy
     unless @user == Current.user
-      redirect_to store_path, alert: 'You can only delete your own account.', status: :see_other
+      redirect_to store_path, alert: t('.destruction_alert'), status: :see_other
       return
     end
 
     if @user.destroy
       cookies.delete(:session_id)
-      redirect_to new_session_path, notice: 'Your account has been deleted.', status: :see_other
+      redirect_to new_session_path, notice: t('.deleted'), status: :see_other
     else
-      redirect_to store_path, alert: 'Could not delete your account.', status: :see_other
+      redirect_to store_path, alert: t('.deletion_failed'), status: :see_other
     end
   end
 

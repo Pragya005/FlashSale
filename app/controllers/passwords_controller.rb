@@ -10,8 +10,6 @@ class PasswordsController < ApplicationController
   def create
     PasswordsMailer.reset(@user).deliver_later
     redirect_to new_session_path, notice: t('.notice')
-      
-    # redirect_to new_user_path, notice: 'User doesn\'t exists. Sign Up to continue.'
   end
 
   def edit
@@ -28,7 +26,7 @@ class PasswordsController < ApplicationController
 
   private def set_user
     unless @user = User.find_by(email_address: params[:email_address])
-      redirect_to new_session_path, notice: t('.user_not_found')
+      redirect_to new_user_path, notice: t('.user_not_found')
     end
   end
 

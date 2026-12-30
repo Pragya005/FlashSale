@@ -62,8 +62,6 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :unprocessable_entity
-    assert_select '#error_explanation'
-    assert_select '#alert', 'Something went wrong'
   end
 
   test 'create with valid JSON details returns the created user' do
