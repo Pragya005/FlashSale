@@ -3,6 +3,7 @@
     <%= link_to 'Profile', user_profile_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
     <%= link_to 'Live Deals', store_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
     <%= link_to 'Upcoming Deals', upcoming_deals_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
+    <%= link_to 'Past Deals', past_deals_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
     <% if Current.user.role == 'admin' %>
       <%= link_to 'All Deals', admin_deals_path, class: "rounded px-3 py-2 text-white hover:bg-green-800" %>
     <% end %>

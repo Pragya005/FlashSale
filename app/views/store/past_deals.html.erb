@@ -1,0 +1,60 @@
+<div class="mx-auto w-full max-w-5xl px-4 py-8">
+  <header class="mb-8 text-center">
+    <h1 class="text-4xl font-bold text-gray-900">Past deals</h1>
+    <p class="mt-2 text-gray-600">Browse our recently expired deals.</p>
+  </header>
+
+  <% if @deals.any? %>
+    <div class="space-y-4">
+      <% @deals.each do |deal| %>
+        <div class="flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition hover:border-blue-200 hover:shadow-md sm:flex-row">
+          <div class="relative h-48 shrink-0 bg-gray-100 sm:h-48 sm:w-56">
+            <% if deal.images.attached? %>
+              <%= image_tag deal.images.first, alt: deal.title, class: "h-full w-full object-cover" %>
+            <% else %>
+              <div class="flex h-full min-h-48 items-center justify-center text-sm text-gray-500">No image available</div>
+            <% end %>
+            <span class="absolute left-3 top-3 rounded-full bg-gray-900/80 px-3 py-1 text-xs font-semibold text-white">Expired</span>
+          </div>
+
+          <div class="flex min-w-0 flex-1 flex-col justify-center p-5 sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <h2 class="text-xl font-bold text-gray-900"><%= deal.title %></h2>
+              <% if deal.publishes_on.present? %>
+                <time class="text-sm text-gray-500" datetime="<%= deal.publishes_on.iso8601 %>">
+                  <%= deal.publishes_on.strftime("%b %d, %Y") %>
+                </time>
+              <% end %>
+            </div>
+
+            <% if deal.description.present? %>
+              <p class="mt-2 text-gray-600"><%= deal.description %></p>
+            <% end %>
+
+            <div class="mt-4 flex flex-wrap items-baseline gap-3">
+              <% if deal.discounted_price.present? %>
+                <span class="text-xl font-bold text-blue-700"><%= number_to_currency(deal.discounted_price, unit: "₹") %></span>
+                <% if deal.price.present? %>
+                  <span class="text-sm text-gray-500 line-through"><%= number_to_currency(deal.price, unit: "₹") %></span>
+                <% end %>
+              <% elsif deal.price.present? %>
+                <span class="text-xl font-bold text-gray-900"><%= number_to_currency(deal.price, unit: "₹") %></span>
+              <% end %>
+              <% if deal.tax_percentage.present? %>
+                <span class="text-sm text-gray-500">Tax: <%= number_to_percentage(deal.tax_percentage, precision: 2) %></span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="mt-6 flex justify-center">
+      <%= will_paginate @deals %>
+    </div>
+  <% else %>
+    <div class="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center text-gray-600">
+      No past deals are available right now.
+    </div>
+  <% end %>
+</div>
