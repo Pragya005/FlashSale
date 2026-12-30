@@ -1,5 +1,6 @@
 en:
   try_again_later: 'Try again later.'
+  user_not_found: 'User does not exist. Sign Up to continue.'
   passwords:
     create:
       notice: 'Password reset instructions sent.'
@@ -7,10 +8,9 @@ en:
       notice: 'Password has been reset.'
       alert: 'Passwords did not match.'
     invalid_token: 'Password reset link is invalid or has expired.'
-    user_not_found: 'User does not exist. Sign Up to continue.'
   sessions:
-    create:
-      alert: 'Try another email address or password.'
+    incorrect_mail: 'Wrong email or password.'
+    verify: 'Please verify your email first.'
   passwords_mailer:
     reset:
       subject: 'Reset your password'
@@ -21,3 +21,11 @@ en:
       destruction_alert: 'You can only delete your own account.'
       deleted: 'Your account has been deleted.'
       deletion_failed: 'Could not delete your account.'
+  email_verifications:
+    create:
+      link_sent: 'Account needs verification, we have sent a link!'
+      verified_login: 'Account already verified!! Login in.'
+    show:
+      email_verified: 'Email verified! Please log in.'
+      link_invalid: 'Link is invalid or expired.'
+      

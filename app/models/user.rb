@@ -1,9 +1,12 @@
 class User < ApplicationRecord
+  EMAIL_VERIFICATION_LINK_EXPIRY = 24.hours
+  ROLES = { admin: 'admin', customer: 'customer' }
+
   has_secure_password
   has_secure_token :auth_token
-  enum :role, { admin: 'admin', customer: 'customer' }
+  enum :role, ROLES
   has_many :sessions, dependent: :destroy
-  generates_token_for :email_verification, expires_in: 24.hours do
+  generates_token_for :email_verification, expires_in: EMAIL_VERIFICATION_LINK_EXPIRY do
     [email_address, verified_at]
   end
   normalizes :email_address, with: ->(e) { e.strip.downcase }

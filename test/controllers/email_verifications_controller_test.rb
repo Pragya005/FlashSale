@@ -40,7 +40,7 @@ class EmailVerificationsControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to new_user_path
-    assert_equal "User doesn't exist! SignUp", flash[:notice]
+    assert_equal 'User does not exist. Sign Up to continue.', flash[:notice]
   end
 
   test 'show verifies the user with a valid token' do
