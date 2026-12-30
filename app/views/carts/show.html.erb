@@ -4,6 +4,8 @@
     <p class="mt-2 text-gray-600">Review the deals you have added.</p>
   </div>
 
+  <%= render "address", addresses: @addresses, selected_address: @selected_address %>
+
   <% if @items.any? %>
     <div class="space-y-4">
       <% @items.each do |line_item| %>

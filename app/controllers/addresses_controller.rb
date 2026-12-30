@@ -5,14 +5,22 @@ class AddressesController < ApplicationController
 
   def new
     @address = @current_user.addresses.new
+    @return_to = cart_path if params[:return_to] == cart_path
   end
 
   def create
     @address = @current_user.addresses.new(address_params)
+    @return_to = cart_path if params[:return_to] == cart_path
 
     respond_to do |format|
       if @address.save
-        format.html { redirect_to user_addresses_path, notice: t('.created') }
+        format.html do
+          if @return_to
+            redirect_to cart_path(address_id: @address.id), notice: t('.created')
+          else
+            redirect_to user_addresses_path, notice: t('.created')
+          end
+        end
         format.json { render json: address_json, status: :created }
       else
         format.html { render :new, status: :unprocessable_entity }

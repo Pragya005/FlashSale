@@ -1,7 +1,7 @@
 <div class="mx-auto w-full max-w-2xl p-6">
   <h1 class="mb-6 text-3xl font-bold text-gray-900">Add a new address</h1>
 
-  <%= render "form", address: @address %>
+  <%= render "form", address: @address, return_to: @return_to %>
 
   <%= link_to "Your addresses", user_addresses_path, class: "mt-5 inline-block text-blue-600 hover:underline" %>
   <%= link_to "Back to store", store_path, class: "mt-5 inline-block text-blue-600 hover:underline" %>
