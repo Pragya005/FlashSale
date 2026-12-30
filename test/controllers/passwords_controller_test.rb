@@ -14,7 +14,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
 
     follow_redirect!
-    assert_equal 'Password reset instructions sent (if user with that email address exists).', flash[:notice]
+    assert_equal 'Password reset instructions sent.', flash[:notice]
   end
 
   test 'create for an unknown user redirects but sends no mail' do
@@ -23,7 +23,7 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
 
     follow_redirect!
-    assert_equal 'Password reset instructions sent (if user with that email address exists).', flash[:notice]
+    assert_equal 'User not found!', flash[:notice]
   end
 
   test 'edit' do

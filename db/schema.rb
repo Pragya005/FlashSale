@@ -10,12 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_050723) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_050753) do
   # These are extensions that must be enabled in order to support this database
+  enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "sessions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
-    t.uuid "user_id", null: false
+  create_table "sessions", force: :cascade do |t|
+    t.bigint "user_id", null: false
     t.string "ip_address"
     t.string "user_agent"
     t.datetime "created_at", null: false
@@ -23,9 +24,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_050723) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
-  create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+  create_table "users", force: :cascade do |t|
     t.string "name", null: false
-    t.string "email_address", null: false
+    t.citext "email_address", null: false
     t.string "password_digest", null: false
     t.integer "role", default: 0, null: false
     t.boolean "verified", default: false, null: false
