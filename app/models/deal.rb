@@ -50,6 +50,21 @@ class Deal < ApplicationRecord
     publishes_on + 1.day if publishes_on.present?
   end
 
+  def self.transition_scheduled_statuses(at: Time.current)
+    local_time = at.in_time_zone(PUBLISH_TIME_ZONE)
+    return if local_time.hour < PUBLISH_HOUR
+
+    today = local_time.to_date
+    published.where(publishes_on: today).find_each do |deal|
+      next if deal.update(status: :live, updated_at: at)
+      Rails.logger.error "Deal #{deal.id} transition failed: #{deal.errors.full_messages.to_sentence}"
+    end
+    live.where('publishes_on < ?', today).find_each do |deal|
+      next if deal.update(status: :expired, updated_at: at)
+      Rails.logger.error "Deal #{deal.id} transition failed: #{deal.errors.full_messages.to_sentence}"
+    end
+  end
+
   def acceptable_images
     return unless images.attached?
 
