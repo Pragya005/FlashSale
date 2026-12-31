@@ -1,4 +1,5 @@
 class PasswordsController < ApplicationController
+  include SetUser
   allow_unauthenticated_access
   before_action :set_user_by_token, only: %i[ edit update ]
   before_action :set_user, only: :create
@@ -21,12 +22,6 @@ class PasswordsController < ApplicationController
       redirect_to new_session_path, notice: t('.notice')
     else
       redirect_to edit_password_path(params[:token]), alert: t('.alert')
-    end
-  end
-
-  private def set_user
-    unless @user = User.find_by(email_address: params[:email_address])
-      redirect_to new_user_path, notice: t('.user_not_found')
     end
   end
 
