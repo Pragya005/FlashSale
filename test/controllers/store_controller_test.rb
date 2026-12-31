@@ -17,4 +17,35 @@ class StoreControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
   end
+
+  test 'shows the two newest expired deals when there are no live deals' do
+    deals(:live).delete
+    sign_in_user
+
+    get store_path
+
+    assert_response :success
+    assert_select '.deal-card', count: 2
+    assert_select '.deal-card span', text: 'Expired', count: 2
+    assert_select '.deal-card', text: /Expired Deal Newest/
+    assert_select '.deal-card', text: /Expired Deal Middle/
+    assert_select '.deal-card', text: /Expired Deal Oldest/, count: 0
+  end
+
+  test 'shows live deals instead of expired deals when live deals exist' do
+    sign_in_user
+
+    get store_path
+
+    assert_response :success
+    assert_select '.deal-card', count: 1
+    assert_select '.deal-card', text: /Live Deal/
+    assert_select '.deal-card span', text: 'Expired', count: 0
+  end
+
+  private def sign_in_user
+    user = users(:one)
+    user.update_column(:verified_at, Time.current)
+    post session_path, params: { email_address: user.email_address, password: 'password' }
+  end
 end

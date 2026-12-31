@@ -1,0 +1,24 @@
+<div class="relative aspect-video overflow-hidden bg-gray-100" data-controller="deal-images">
+  <% if images.attached? %>
+    <% images.each_with_index do |image, index| %>
+      <%= image_tag image, alt: "#{deal.title} image #{index + 1}", class: "absolute inset-0 h-full w-full object-cover", hidden: index.positive?, data: { deal_images_target: "image" } %>
+    <% end %>
+
+    <% if images.size > 1 %>
+      <button type="button" data-action="deal-images#previous" aria-label="Previous deal image" class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 px-3 py-2 text-white hover:bg-black/80">
+        &larr;
+      </button>
+      <button type="button" data-action="deal-images#next" aria-label="Next deal image" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 px-3 py-2 text-white hover:bg-black/80">
+        &rarr;
+      </button>
+    <% end %>
+  <% else %>
+    <div class="flex h-full items-center justify-center text-gray-500">No image available</div>
+  <% end %>
+
+  <% if deals_status == 'expired' %>
+    <span class="absolute left-4 top-4 rounded-full bg-gray-900/80 px-3 py-1 text-sm font-semibold text-white">Expired</span>
+  <% elsif deals_status == 'upcoming' %>
+    <span class="absolute left-4 top-4 rounded-full bg-gray-900/80 px-3 py-1 text-sm font-semibold text-white">Upcoming</span>
+  <% end %>
+</div>

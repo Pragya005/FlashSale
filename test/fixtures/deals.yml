@@ -1,0 +1,23 @@
+expired_oldest:
+  title: Expired Deal Oldest
+  permalink: expired-deal-oldest
+  status: expired
+  publishes_on: <%= Date.today - 3 %>
+
+expired_newest:
+  title: Expired Deal Newest
+  permalink: expired-deal-newest
+  status: expired
+  publishes_on: <%= Date.today - 1 %>
+
+expired_middle:
+  title: Expired Deal Middle
+  permalink: expired-deal-middle
+  status: expired
+  publishes_on: <%= Date.today - 2 %>
+
+live:
+  title: Live Deal
+  permalink: live-deal
+  status: live
+  publishes_on: <%= Date.today %>

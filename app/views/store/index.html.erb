@@ -1,1 +1,13 @@
+<% expired_deals = @deals.empty? %>
+<% deals_status = expired_deals ? 'expired' : 'live' %>
+<% displayed_deals = expired_deals ? @past_deals : @deals %>
+<div class="w-full py-2">
+  <div class="mb-2 mt-2 text-center">
+    <h1 class="text-4xl font-bold text-gray-900"><%= expired_deals ? "Recent deals" : "Live deals" %></h1>
+    <p class="mt-2 text-gray-600">
+      <%= expired_deals ? "No live deals!! Take a look at our most recent expired deals." : "Explore today's offers." %>
+    </p>
+  </div>
 
+  <%= render 'deal_carousel', deals: displayed_deals, deals_status: deals_status %>
+</div>
