@@ -9,8 +9,8 @@ one:
   postal_code: MyString
   landmark: MyString
   save_as: MyString
-  phone_no: MyString
-  alternate_phone_no: MyString
+  phone_no: 1234567890
+  alternate_phone_no: 9876543210
   user: one
 
 two:
@@ -22,6 +22,6 @@ two:
   postal_code: MyString
   landmark: MyString
   save_as: MyString
-  phone_no: MyString
-  alternate_phone_no: MyString
+  phone_no: 98765432130
+  alternate_phone_no: 9876543210
   user: two

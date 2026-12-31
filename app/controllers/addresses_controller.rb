@@ -1,16 +1,18 @@
 class AddressesController < ApplicationController
+  include CurrentUser
+  before_action :set_current_user
   before_action :set_address, only: %i[edit update destroy]
 
   def new
-    @address = Current.user.addresses.new
+    @address = @current_user.addresses.new
   end
 
   def create
-    @address = Current.user.addresses.new(address_params)
+    @address = @current_user.addresses.new(address_params)
 
     respond_to do |format|
       if @address.save
-        format.html { redirect_to user_addresses_path, notice: "Address was successfully created." }
+        format.html { redirect_to user_addresses_path, notice: t('.created') }
         format.json { render json: address_json, status: :created }
       else
         format.html { render :new, status: :unprocessable_entity }
@@ -25,7 +27,7 @@ class AddressesController < ApplicationController
   def update
     respond_to do |format|
       if @address.update(address_params)
-        format.html { redirect_to user_addresses_path, notice: "Address was successfully updated." }
+        format.html { redirect_to user_addresses_path, notice: t('.updated') }
         format.json { render json: address_json, status: :ok }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -38,13 +40,15 @@ class AddressesController < ApplicationController
     @address.destroy!
 
     respond_to do |format|
-      format.html { redirect_to user_addresses_path, notice: "Address was successfully deleted.", status: :see_other }
+      format.html { redirect_to user_addresses_path, notice: t('.deleted'), status: :see_other }
       format.json { head :no_content }
     end
   end
 
   private def set_address
-    @address = Current.user.addresses.find(params[:id])
+    unless @address = @current_user.addresses.find_by_id(params[:id])
+      render plain: t('addresses.not_found'), status: :not_found
+    end
   end
 
   private def address_params
