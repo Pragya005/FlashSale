@@ -6,7 +6,7 @@ class SessionsController < ApplicationController
   end
 
   def create
-    start_new_session_for @user
+    start_new_session_for @user, remember: params[:remember_me] == '1'
     redirect_to after_authentication_url
   end
 
