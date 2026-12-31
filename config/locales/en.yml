@@ -28,4 +28,16 @@ en:
     show:
       email_verified: 'Email verified! Please log in.'
       link_invalid: 'Link is invalid or expired.'
-      
+  admin:
+    access_denied: 'Only Admin can access this page.'
+    deals:
+      created: 'Deal created.'
+      updated: 'Deal updated.'
+      already_published: 'Deal is already published.'
+      published: 'Deal published.'
+      publish_failed: 'Could not publish deal: %{errors}'
+      not_yet_published: 'Deal is not yet published.'
+      unpublished: 'Deal unpublished.'
+      unpublish_failed: 'Could not unpublish deal: %{errors}'
+      deleted: 'Deal deleted.'
+      delete_failed: 'Could not delete deal.'
