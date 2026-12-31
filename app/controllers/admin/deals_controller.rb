@@ -16,7 +16,7 @@ class Admin::DealsController < Admin::BaseController
     @deal = Deal.new(deal_params)
     respond_to do |format|
       if @deal.save
-        format.html { redirect_to admin_deal_path(@deal), notice: 'Deal created.' }
+        format.html { redirect_to admin_deal_path(@deal), notice: t('.created') }
         format.json { render json: @deal, status: :created }
       else
         format.html { render :new, status: :unprocessable_entity }
@@ -31,7 +31,7 @@ class Admin::DealsController < Admin::BaseController
   def update
     respond_to do |format|
       if @deal.update(deal_params)
-        format.html { redirect_to admin_deal_path(@deal), notice: 'Deal updated.', status: :see_other }
+        format.html { redirect_to admin_deal_path(@deal), notice: t('.updated'), status: :see_other }
         format.json { render json: @deal, status: :ok }
       else
         format.html { render :edit, status: :unprocessable_entity }
@@ -42,37 +42,37 @@ class Admin::DealsController < Admin::BaseController
 
   def publish
     if @deal.published?
-      redirect_to admin_deal_path(@deal), notice: 'Deal is already published.', status: :see_other
+      redirect_to admin_deal_path(@deal), notice: t('.already_published'), status: :see_other
       return
     end
     if @deal.update(status: :published)
-      redirect_to admin_deal_path(@deal), notice: 'Deal published.', status: :see_other
+      redirect_to admin_deal_path(@deal), notice: t('.published'), status: :see_other
     else
       redirect_to admin_deal_path(@deal),
-        alert: "Could not publish deal: #{@deal.errors.full_messages.to_sentence}", status: :see_other
+        alert: t('.publish_failed', errors: @deal.errors.full_messages.to_sentence), status: :see_other
     end
   end
 
   def unpublish
     if @deal.draft?
-      redirect_to admin_deal_path(@deal), notice: 'Deal is not yet published.', status: :see_other
+      redirect_to admin_deal_path(@deal), notice: t('.not_yet_published'), status: :see_other
       return
     end
     if @deal.update(status: :draft)
-      redirect_to admin_deal_path(@deal), notice: 'Deal unpublished.', status: :see_other
+      redirect_to admin_deal_path(@deal), notice: t('.unpublished'), status: :see_other
     else
       redirect_to admin_deal_path(@deal),
-        alert: "Could not unpublish deal: #{@deal.errors.full_messages.to_sentence}", status: :see_other
+        alert: t('.unpublish_failed', errors: @deal.errors.full_messages.to_sentence), status: :see_other
     end
   end
 
   def destroy
     respond_to do |format|
       if @deal.destroy
-        format.html { redirect_to admin_deals_path, notice: 'Deal deleted.', status: :see_other }
+        format.html { redirect_to admin_deals_path, notice: t('.deleted'), status: :see_other }
         format.json { head :no_content }
       else
-        format.html { redirect_to admin_deal_path(@deal), alert: 'Could not delete deal.', status: :see_other }
+        format.html { redirect_to admin_deal_path(@deal), alert: t('.delete_failed'), status: :see_other }
         format.json { render json: @deal.errors, status: :unprocessable_entity }
       end
     end

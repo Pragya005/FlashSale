@@ -1,19 +1,26 @@
 class Deal < ApplicationRecord
   MIN_IMAGES = 2
   MAX_IMAGES = 6
-  MIN_QUANTITY = 10
-  PUBLISH_TIME_ZONE = 'Asia/Kolkata'
+  MIN_QUANTITY = 0
+  MIN_PUBLISHABLE_QUANTITY = 10
+  MAX_QUANTITY = 2_147_483_647
+  MIN_PRICE = 0
+  MIN_PUBLISH_LEAD_TIME = 24.hours
+  PUBLISH_TIME_ZONE = 'Asia/Kolkata'.freeze
   PUBLISH_HOUR = 10
   REQUIRED_FOR_PUBLISHING = %i[title permalink description price discounted_price quantity tax_percentage publishes_on].freeze
-  ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif']
+  ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif'].freeze
   MAX_DEALS_PER_DAY = 2
   MIN_TAX_PERCENTAGE = 0
   MAX_TAX_PERCENTAGE = 28
-  enum :status, { draft: 'draft', published: 'published', live: 'live', expired: 'expired' }
+  DEAL_STATUSES = { draft: 'draft', published: 'published', live: 'live', expired: 'expired' }
+  enum :status, DEAL_STATUSES
 
   has_many_attached :images
   validates :title, :permalink, presence: true
-  validates :price, numericality: { greater_than: 0, if: -> { price.present? } }
+  validates :price, numericality: { greater_than: MIN_PRICE }, if: :price?
+  validates :discounted_price, numericality: { greater_than: MIN_PRICE }, if: :discounted_price?
+  validates :quantity, numericality: { only_integer: true, in: MIN_QUANTITY..MAX_QUANTITY }, if: :quantity?
   validate :acceptable_images, if: -> { images.attached? }
   validate :images_within_limit
   validates :permalink, uniqueness: true, permalink: true
@@ -23,6 +30,7 @@ class Deal < ApplicationRecord
   validate :check_publishes_on_change_allowed, on: :update, if: :will_save_change_to_publishes_on?
   validate :prevent_updates_after_live, on: :update
 
+  before_update :prevent_permalink_update, if: :will_save_change_to_permalink?
   before_save :set_publishable, if: -> { new_record? || draft? || published? }
   before_destroy :prevent_deletion_of_live_and_expired_deals
 
@@ -67,19 +75,24 @@ class Deal < ApplicationRecord
       issues << "At least #{MIN_IMAGES} images are required (currently #{image_count})."
     end
 
-    if quantity.present? && quantity <= MIN_QUANTITY
-      issues << "Quantity must be greater than #{MIN_QUANTITY}."
+    if quantity.present? && quantity <= MIN_PUBLISHABLE_QUANTITY
+      issues << "Quantity must be greater than #{MIN_PUBLISHABLE_QUANTITY}."
     end
 
     if publishes_on.present? && !publish_slot_available?
       issues << "A maximum of #{MAX_DEALS_PER_DAY} publishable deals can be scheduled on the same date."
     end
 
-    if status == 'draft' && scheduled_publish_at.present? && scheduled_publish_at <= 24.hours.from_now
-      issues << 'Publish date must be more than 24 hours from now.'
+    if status == 'draft' && scheduled_publish_at.present? && scheduled_publish_at <= MIN_PUBLISH_LEAD_TIME.from_now
+      issues << "Publish date must be more than #{MIN_PUBLISH_LEAD_TIME.in_hours.to_i} hours from now."
     end
 
     issues
+  end
+
+  private def prevent_permalink_update
+    errors.add(:permalink, 'cannot be changed.')
+    throw :abort
   end
 
   private def prevent_deletion_of_live_and_expired_deals
@@ -99,10 +112,10 @@ class Deal < ApplicationRecord
   end
 
   private def check_status_change_allowed
-    if status == 'published' && status_in_database != 'published' && !scheduled_more_than_24_hours_away?
-      errors.add(:base, 'Deal can\'t be published within 24 hours of its scheduled start.')
-    elsif status == 'draft' && status_in_database == 'published' && !scheduled_more_than_24_hours_away?
-      errors.add(:base, 'Deal can\'t be unpublished within 24 hours of its scheduled start.')
+    if status == 'published' && status_in_database != 'published' && !scheduled_more_than_min_publish_lead_time_away?
+      errors.add(:base, "Deal can't be published within #{MIN_PUBLISH_LEAD_TIME.in_hours.to_i} hours of its scheduled start.")
+    elsif status == 'draft' && status_in_database == 'published' && !scheduled_more_than_min_publish_lead_time_away?
+      errors.add(:base, "Deal can't be unpublished within #{MIN_PUBLISH_LEAD_TIME.in_hours.to_i} hours of its scheduled start.")
     end
   end
 
@@ -110,10 +123,10 @@ class Deal < ApplicationRecord
     return unless persisted?
 
     previous_publish_at = scheduled_time_for(publishes_on_in_database)
-    if status_in_database == 'published' && previous_publish_at.present? && previous_publish_at <= 24.hours.from_now
-      errors.add(:publishes_on, 'can\'t be changed once published and going live within 24 hours.')
-    elsif scheduled_publish_at.present? && scheduled_publish_at <= 24.hours.from_now
-      errors.add(:publishes_on, 'can\'t be set to publish within 24 hours.')
+    if status_in_database == 'published' && previous_publish_at.present? && previous_publish_at <= MIN_PUBLISH_LEAD_TIME.from_now
+      errors.add(:publishes_on, "can't be changed once published and going live within #{MIN_PUBLISH_LEAD_TIME.in_hours.to_i} hours.")
+    elsif scheduled_publish_at.present? && scheduled_publish_at <= MIN_PUBLISH_LEAD_TIME.from_now
+      errors.add(:publishes_on, "can't be set to publish within #{MIN_PUBLISH_LEAD_TIME.in_hours.to_i} hours.")
     end
   end
 
@@ -135,8 +148,8 @@ class Deal < ApplicationRecord
     Deal.where(status: :published, publishes_on: publishes_on).where.not(id: id).count < MAX_DEALS_PER_DAY
   end
 
-  private def scheduled_more_than_24_hours_away?
-    scheduled_publish_at.present? && scheduled_publish_at > 24.hours.from_now
+  private def scheduled_more_than_min_publish_lead_time_away?
+    scheduled_publish_at.present? && scheduled_publish_at > MIN_PUBLISH_LEAD_TIME.from_now
   end
 
   private def scheduled_time_for(date)
