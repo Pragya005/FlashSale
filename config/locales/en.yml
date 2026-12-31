@@ -7,10 +7,17 @@ en:
       notice: 'Password has been reset.'
       alert: 'Passwords did not match.'
     invalid_token: 'Password reset link is invalid or has expired.'
-    user_not_found: 'User not found!'
+    user_not_found: 'User does not exist. Sign Up to continue.'
   sessions:
     create:
       alert: 'Try another email address or password.'
   passwords_mailer:
     reset:
       subject: 'Reset your password'
+  users:
+    create: 
+      account_creation: 'Welcome! Your account has been created successfuly.'
+    destroy:
+      destruction_alert: 'You can only delete your own account.'
+      deleted: 'Your account has been deleted.'
+      deletion_failed: 'Could not delete your account.'
