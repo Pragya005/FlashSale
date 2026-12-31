@@ -1,5 +1,7 @@
 class UsersController < ApplicationController
+  include CurrentUser
   allow_unauthenticated_access only: %i[new create]
+  before_action :set_current_user, only: [:addresses, :destroy]
   before_action :set_user, only: :destroy
 
   def new
@@ -11,7 +13,7 @@ class UsersController < ApplicationController
     respond_to do |format|
       if @user.save
         @user.send_verification_mail
-        format.html { redirect_to new_session_path, notice: 'Check your inbox to verify your mail.' }
+        format.html { redirect_to new_session_path, notice: t('.verification_email_sent') }
         format.json { render json: { id: @user.id, email_address: @user.email_address, role: @user.role }, status: :created }
       else
         format.html { render :new, status: :unprocessable_entity }
@@ -20,8 +22,12 @@ class UsersController < ApplicationController
     end
   end
 
+  def addresses
+    @addresses = @current_user.addresses.order(created_at: :desc)
+  end
+
   def destroy
-    unless @user == Current.user
+    unless @user == @current_user
       redirect_to store_path, alert: t('.destruction_alert'), status: :see_other
       return
     end

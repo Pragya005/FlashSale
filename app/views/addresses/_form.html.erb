@@ -1,0 +1,70 @@
+<%= form_with model: address, class: "space-y-5" do |form| %>
+  <% if address.errors.any? %>
+    <div id="error_explanation" role="alert" class="rounded border border-red-300 bg-red-50 p-4 text-red-700">
+      <h2 class="font-semibold">Please correct the following before saving:</h2>
+      <ul class="mt-2 list-inside list-disc">
+        <% address.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :save_as, "Address label", class: "block text-sm font-medium text-gray-700" %>
+    <%= form.text_field :save_as, required: true, maxlength: 20, placeholder: "Home, work, etc.", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+  </div>
+
+  <div>
+    <%= form.label :house_no, "House / apartment", class: "block text-sm font-medium text-gray-700" %>
+    <%= form.text_field :house_no, required: true, maxlength: 20, autocomplete: "address-line1", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+  </div>
+
+  <div>
+    <%= form.label :street, class: "block text-sm font-medium text-gray-700" %>
+    <%= form.text_field :street, maxlength: 20, autocomplete: "address-line2", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <%= form.label :city, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_field :city, required: true, maxlength: 20, autocomplete: "address-level2", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= form.label :state, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_field :state, required: true, maxlength: 20, autocomplete: "address-level1", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+    </div>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <%= form.label :country, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_field :country, required: true, maxlength: 20, autocomplete: "country-name", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= form.label :postal_code, class: "block text-sm font-medium text-gray-700" %>
+      <%= form.text_field :postal_code, required: true, maxlength: 20, autocomplete: "postal-code", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+    </div>
+  </div>
+
+  <div>
+    <%= form.label :landmark, class: "block text-sm font-medium text-gray-700" %>
+    <%= form.text_field :landmark, maxlength: 20, placeholder: "Optional", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <div>
+      <%= form.label :phone_no, "Phone number", class: "block text-sm font-medium text-gray-700" %>
+      <%= form.telephone_field :phone_no, required: true, maxlength: 20, autocomplete: "tel", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+    </div>
+
+    <div>
+      <%= form.label :alternate_phone_no, "Alternate phone number", class: "block text-sm font-medium text-gray-700" %>
+      <%= form.telephone_field :alternate_phone_no, maxlength: 20, autocomplete: "tel", class: "mt-1 block w-full rounded border border-gray-300 px-3 py-2 focus:border-blue-600 focus:outline-none" %>
+    </div>
+  </div>
+
+  <%= form.submit "Save address", class: "cursor-pointer rounded bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700" %>
+<% end %>

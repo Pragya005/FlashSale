@@ -17,6 +17,7 @@ en:
   users:
     create: 
       account_creation: 'Welcome! Your account has been created successfuly.'
+      verification_email_sent: 'Check your inbox to verify your mail.'
     destroy:
       destruction_alert: 'You can only delete your own account.'
       deleted: 'Your account has been deleted.'
@@ -41,3 +42,11 @@ en:
       unpublish_failed: 'Could not unpublish deal: %{errors}'
       deleted: 'Deal deleted.'
       delete_failed: 'Could not delete deal.'
+  addresses:
+    not_found: 'Address not found!'
+    create:
+      created: 'Address was successfully created.'
+    update:
+      updated: 'Address was successfully updated.'
+    destroy:
+      deleted: 'Address was successfully deleted.'

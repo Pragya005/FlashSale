@@ -38,6 +38,24 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='user[password_confirmation]']"
   end
 
+  test 'addresses lists only the signed-in user addresses' do
+    user = users(:one)
+    user.update_column(:verified_at, Time.current)
+    post session_path, params: { email_address: user.email_address, password: 'password' }
+
+    get user_addresses_path
+
+    assert_response :success
+    assert_select "a[href='#{edit_address_path(addresses(:one))}']"
+    assert_select "a[href='#{edit_address_path(addresses(:two))}']", count: 0
+  end
+
+  test 'addresses requires authentication' do
+    get user_addresses_path
+
+    assert_redirected_to new_session_path
+  end
+
   test 'create with valid details creates an unverified user and sends a verification email' do
     assert_difference -> { User.count }, 1 do
       assert_no_difference -> { Session.count } do
