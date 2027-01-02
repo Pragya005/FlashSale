@@ -42,6 +42,14 @@ en:
       unpublish_failed: 'Could not unpublish deal: %{errors}'
       deleted: 'Deal deleted.'
       delete_failed: 'Could not delete deal.'
+  line_items:
+    create:
+      notice: 'Deal was added to your cart.'
+      alert: '%{errors}'
+      not_found: 'Deal does not exist or is not live now.'
+    destroy:
+      notice: 'Deal was removed from your cart.'
+      not_found: 'No items found in cart to destroy.'
   addresses:
     not_found: 'Address not found!'
     create:

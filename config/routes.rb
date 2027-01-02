@@ -2,6 +2,8 @@ Rails.application.routes.draw do
   get '/', to: 'store#index', as: 'store'
   get 'upcoming_deals', to: 'store#upcoming_deals', as: 'upcoming_deals'
   get 'past_deals', to: 'store#past_deals', as: 'past_deals'
+  resource :cart, only: :show
+  resources :line_items, only: [:create, :destroy]
   resource :session, only: [:new, :create, :destroy]
   resources :passwords, param: :token, only: %i[new create edit update]
   get 'user/profile', to: 'users#profile', as: :user_profile

@@ -27,6 +27,16 @@ class AddressesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to user_addresses_path
   end
 
+  test 'creating an address from the cart returns to the cart with the new address selected' do
+    post addresses_path, params: { return_to: cart_path, address: address_params }
+
+    created_address = @user.addresses.order(:created_at, :id).last
+    assert_redirected_to cart_path(address_id: created_address.id)
+    follow_redirect!
+    assert_response :success
+    assert_select 'input[name="address_id"][value=?][checked]', created_address.id.to_s
+  end
+
   test 'create re-renders the form for invalid address details' do
     assert_no_difference -> { Address.count } do
       post addresses_path, params: { address: address_params.merge(city: '') }

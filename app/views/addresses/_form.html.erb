@@ -1,4 +1,6 @@
+<% return_to = local_assigns[:return_to] %>
 <%= form_with model: address, class: "space-y-5" do |form| %>
+  <%= hidden_field_tag :return_to, return_to if return_to.present? %>
   <% if address.errors.any? %>
     <div id="error_explanation" role="alert" class="rounded border border-red-300 bg-red-50 p-4 text-red-700">
       <h2 class="font-semibold">Please correct the following before saving:</h2>

@@ -1,0 +1,49 @@
+<div class="mx-auto w-full max-w-4xl py-8">
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Your Cart</h1>
+    <p class="mt-2 text-gray-600">Review the deals you have added.</p>
+  </div>
+
+  <%= render "address", addresses: @addresses, selected_address: @selected_address %>
+  <%= render "removed_items", removed_items: @removed_items %>
+
+  <% if @items.any? %>
+    <div class="space-y-4">
+      <% @items.each do |line_item| %>
+        <% deal = line_item.deal %>
+        <article class="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <% if deal.images.attached? %>
+            <%= image_tag deal.images.first, alt: deal.title, width: 80, height: 80, class: "h-20 w-20 shrink-0 rounded-lg object-cover" %>
+          <% else %>
+            <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-xs text-gray-500">
+              No image available
+            </div>
+          <% end %>
+
+          <div class="min-w-0 flex-1">
+            <h2 class="text-xl font-semibold text-gray-900"><%= deal.title %></h2>
+            <p class="mt-2 text-lg font-bold text-gray-900"><%= number_to_currency(line_item.price, unit: "₹") %></p>
+            <% if deal.tax_percentage.present? %>
+              <p class="mt-1 text-sm text-gray-600">Tax applicable: <%= number_to_percentage(deal.tax_percentage, precision: 2) %></p>
+            <% end %>
+          </div>
+
+          <%= button_to "Remove", line_item_path(line_item), method: :delete,
+            class: "shrink-0 rounded-lg border border-red-200 px-4 py-2 font-semibold text-red-700 hover:bg-red-50" %>
+        </article>
+      <% end %>
+    </div>
+
+    <div class="mt-6 flex flex-col items-start justify-between gap-4 rounded-xl border border-gray-200 bg-white p-5 sm:flex-row sm:items-center">
+      <p class="text-xl font-semibold text-gray-900">
+        Total: <%= number_to_currency(@items.sum { |line_item| line_item.price || 0 }, unit: "₹") %>
+      </p>
+      <%= link_to "Continue shopping", store_path, class: "rounded-lg bg-green-700 px-5 py-2.5 font-semibold text-white hover:bg-green-800" %>
+    </div>
+  <% else %>
+    <div class="rounded-xl border border-dashed border-gray-300 bg-white p-10 text-center">
+      <p class="text-gray-600">Your cart is empty.</p>
+      <%= link_to "Browse live deals", store_path, class: "mt-4 inline-block rounded-lg bg-green-700 px-5 py-2.5 font-semibold text-white hover:bg-green-800" %>
+    </div>
+  <% end %>
+</div>

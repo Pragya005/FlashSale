@@ -7,6 +7,7 @@ class User < ApplicationRecord
   enum :role, ROLES
   has_many :sessions, dependent: :destroy
   has_many :addresses, dependent: :destroy
+  has_one :cart, dependent: :destroy
   generates_token_for :email_verification, expires_in: EMAIL_VERIFICATION_LINK_EXPIRY do
     [email_address, verified_at]
   end

@@ -17,6 +17,8 @@ class Deal < ApplicationRecord
   enum :status, DEAL_STATUSES
 
   has_many_attached :images
+  has_many :line_items, dependent: :restrict_with_error
+
   validates :title, :permalink, presence: true
   validates :price, numericality: { greater_than: MIN_PRICE }, if: :price?
   validates :discounted_price, numericality: { greater_than: MIN_PRICE }, if: :discounted_price?

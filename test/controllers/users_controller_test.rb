@@ -11,7 +11,7 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'destroy deletes the signed-in user and their sessions' do
-    user = users(:one)
+    user = users(:three)
     user.update_column(:verified_at, Time.current)
     post session_path, params: { email_address: user.email_address, password: 'password' }
     assert_redirected_to store_path

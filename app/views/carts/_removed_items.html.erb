@@ -1,0 +1,23 @@
+<% if removed_items.any? %>
+  <section id="removed-cart-items" class="mb-6 space-y-3" aria-labelledby="removed-cart-items-heading">
+    <h2 id="removed-cart-items-heading" class="text-lg font-semibold text-gray-700">Expired deals removed from your cart</h2>
+    <% removed_items.each do |line_item| %>
+      <% deal = line_item.deal %>
+      <article aria-disabled="true" class="flex items-center gap-4 rounded-xl border border-gray-200 bg-gray-50 p-5 opacity-60">
+        <% if deal.images.attached? %>
+          <%= image_tag deal.images.first, alt: deal.title, width: 80, height: 80, class: "h-20 w-20 shrink-0 rounded-lg object-cover grayscale" %>
+        <% else %>
+          <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-lg bg-gray-200 text-xs text-gray-500">
+            No image available
+          </div>
+        <% end %>
+
+        <div class="min-w-0 flex-1">
+          <h3 class="text-xl font-semibold text-gray-700"><%= deal.title %></h3>
+          <p class="mt-2 text-lg font-bold text-gray-600"><%= number_to_currency(line_item.price, unit: "₹") %></p>
+          <p class="mt-1 text-sm font-medium text-gray-500">Expired — removed from cart</p>
+        </div>
+      </article>
+    <% end %>
+  </section>
+<% end %>
