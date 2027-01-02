@@ -40,11 +40,16 @@
             </div>
             <% if deals_status == 'live' %>
               <div class="shrink-0">
-                <%= button_to 'Add to Cart', line_items_path,
-                  method: :post,
-                  params: { line_item: { deal_id: deal.id } },
-                  class: 'rounded-lg bg-green-700 px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-green-800' %>
-              </div>
+                <% if cart_deal_ids.include?(deal.id) %>
+                  <%= link_to 'View Cart', cart_path,
+                    class: 'inline-block rounded-lg bg-green-700 px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-green-800' %>
+                <% else %>
+                  <%= button_to 'Add to Cart', line_items_path,
+                    method: :post,
+                    params: { line_item: { deal_id: deal.id } },
+                    class: 'rounded-lg bg-green-700 px-5 py-2.5 font-semibold text-white shadow-sm hover:bg-green-800' %>
+                <% end %>
+            </div>
             <% end %>
             </div>
           </div>

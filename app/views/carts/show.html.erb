@@ -5,6 +5,7 @@
   </div>
 
   <%= render "address", addresses: @addresses, selected_address: @selected_address %>
+  <%= render "removed_items", removed_items: @removed_items %>
 
   <% if @items.any? %>
     <div class="space-y-4">

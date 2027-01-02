@@ -3,9 +3,9 @@
 one:
   cart: one
   price: 9.99
-  deal: one
+  deal: expired_oldest
 
 two:
   cart: two
   price: 9.99
-  deal: two
+  deal: expired_middle

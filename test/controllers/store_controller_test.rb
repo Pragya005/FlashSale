@@ -45,6 +45,17 @@ class StoreControllerTest < ActionDispatch::IntegrationTest
     assert_select '.deal-card button', text: 'Add to Cart', count: 1
   end
 
+  test 'shows a view cart link when a live deal is already in the cart' do
+    sign_in_user
+    carts(:one).line_items.create!(deal: deals(:live), price: 1)
+
+    get store_path
+
+    assert_response :success
+    assert_select '.deal-card a[href=?]', cart_path, text: 'View Cart'
+    assert_select '.deal-card button', text: 'Add to Cart', count: 0
+  end
+
   private def sign_in_user
     user = users(:one)
     user.update_column(:verified_at, Time.current)

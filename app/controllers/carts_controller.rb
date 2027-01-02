@@ -1,17 +1,17 @@
 class CartsController < ApplicationController
   include CurrentCart
-  before_action :set_cart, only: :show
+  include CurrentUserAddresses
+  before_action :set_current_user
+  before_action :set_addresses
+  before_action :set_cart
+  before_action :remove_expired_deals_from_cart
 
   def show
-    @items = Current.user&.cart.line_items.includes(:deal)
-    @addresses = Current.user.addresses.order(:created_at)
-    @selected_address = if params[:address_id].present?
-      @addresses.find_by_id(params[:address_id])
-    elsif session[:cart_selected_address_id].present?
-      @addresses.find_by(id: session[:cart_selected_address_id]) || @addresses.first
-    else
-      @addresses.first
-    end
-    session[:cart_selected_address_id] = @selected_address&.id
+    @items = @current_cart.line_items.includes(:deal)
+    get_selected_address
+  end
+
+  private def remove_expired_deals_from_cart
+    @removed_items = @current_cart.remove_expired_deals!
   end
 end
